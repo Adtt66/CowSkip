@@ -10,41 +10,19 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * 应用版本检查（2026-11-22，按 2.0 设计文档「联网仅用于订阅与 APK 更新」）。
+ * 应用版本检查：本分支已禁用。
  *
- * 为什么读 JSON 而不是解析网页：
- * 用户的下载页是 Halo 博客文章（`halo.daoqing.fun`），正文里只有一个附件链接，
- * 文件名里带着版本号（`牛跳跳1.5.261119v055.apk.zip`）。靠正则去解析文章 HTML
- * 有两个硬伤 —— Halo 的模板随时改、文章里的措辞随时改，任何一处变动都会让
- * 「检查更新」静默失效，而用户看不到原因。
- *
- * 所以约定一个**由站长维护的静态 JSON**（放在同一个站点上，比如
- * `/upload/sheepskip_update.json`）。它只有五个字段，站长每次发版改三行：
- *
- * ```json
- * {
- *   "versionCode": 2026112219,          // 必须与 build.gradle.kts 的 versionCode 同源
- *   "versionName": "2.0.261122.85",     // 只用于界面展示
- *   "url": "https://.../牛跳跳2.0.85.apk", // 直链，最好是纯 .apk（不要 zip）
- *   "size": 2662734,                     // 可选，字节；缺失就不显示大小
- *   "notes": "修了搜索框点击区、补了彩云天气开屏规则"   // 可选，弹窗里显示
- * }
- * ```
- *
- * 判据：远端 versionCode > 本机 versionCode 才算有新版（与 Android 自身的升级判据一致，
- * 不比较 versionName 字符串 —— "2.0.9" 与 "2.0.10" 字符串比大小会得到错误结果）。
+ * DEFAULT_UPDATE_URL 指向无效地址，检查更新不会请求任何服务器，
+ * 用户点「检查更新」只会得到失败提示，不会下载任何东西。
+ * 如需恢复更新通道，改 DEFAULT_UPDATE_URL 并按下面的 JSON 格式提供版本描述：
+ * {"versionCode": 2026121100, "versionName": "3.1.261210.01", "url": "https://.../牛跳跳.apk"}
+ * 判据：远端 versionCode > 本机 versionCode 才算有新版。
  */
 object UpdateChecker {
 
     /**
-     * 更新信息源（2026-11-22 定板：Halo 附件目录的固定地址）。
-     *
-     * 站长在极空间 `/nvme12/my/data/Docker/Halo/halo2/attachments/upload/` 下放两个文件：
-     *   - `sheepskip_update.json`（版本描述，本常量指向它）
-     *   - `sheepskip-<versionName>.apk`（安装包，json 里的 url 指向它）
-     * 前台地址 = https://www.daoqing.fun:2053/upload/<文件名>
-     *
-     * 换成别的地址时只改这一行；用户侧也可通过 [com.sheepskip.app.data.Settings.updateUrl] 覆盖。
+     * 更新信息源：已禁用，指向无效地址。
+     * 用户侧也可通过 [com.sheepskip.app.data.Settings.updateUrl] 覆盖。
      */
     const val DEFAULT_UPDATE_URL = "https://example.invalid/disabled.json"
 
