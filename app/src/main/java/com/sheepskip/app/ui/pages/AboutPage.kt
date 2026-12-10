@@ -451,8 +451,8 @@ fun AboutPage(
             )
             LSHorizontalDivider()
             SettingRow(
-                title = "牛跳跳交流群",
-                subtitle = "开源地址：GitHub · CowSkip",
+                title = "开源地址",
+                subtitle = "https://github.com/Adtt66/CowSkip",
                 trailing = {
                     GreenPill("复制", onClick = {
                         try {
@@ -460,7 +460,7 @@ fun AboutPage(
                                 android.content.ClipboardManager::class.java
                             )
                             cm?.setPrimaryClip(
-                                android.content.ClipData.newPlainText("链接", "GitHub · CowSkip")
+                                android.content.ClipData.newPlainText("链接", "https://github.com/Adtt66/CowSkip")
                             )
                             android.widget.Toast.makeText(
                                 context, "已复制", android.widget.Toast.LENGTH_SHORT
