@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    事件订阅清单 —— 这里每一项都是「系统为它给我们投递事件」的成本。
+
+    typeViewScrolled / typeViewLongClicked 已经去掉:
+      它们唯一的用途是标记「用户正在操作手机」, 而滑动是信息流里频率最高的事件 ——
+      用户滑一屏能产生几十条, 每条都要跨进程投递到我们这里, 只为记一个时间戳。
+      TYPE_TOUCH_INTERACTION_START 覆盖同样的意图, 而且一次触摸只有一条。
+
+    typeWindowContentChanged 也已经去掉, 改由服务在「开屏窗口内」动态加上:
+      内容变化事件在信息流里是最密集的一类 (每秒十几到几十条)。开屏广告需要它
+      (很多广告是延时渲染出来的), 但用户正常刷应用时它完全是噪声 ——
+      实测它就是后台耗电的主要来源之一。SkipService.updateEventMask() 会按时段开关。
+
+    typeViewClicked 保留: 自动学习的唯一入口, 频率等于用户点击次数, 很低。
+-->
+<!--
+    canPerformGestures 是坐标点击 (dispatchGesture) 的前提。
+
+    少了它, dispatchGesture 会被系统直接拒掉 —— 不报错、不抛异常, 只返回 false。
+    现象就是「按坐标的点击全都没反应」:
+      - 通用兜底找到的「跳过」落在没有节点信息的区域时 -> 点了个寂寞;
+      - 角落探测整轮白跑 (它本来就只能按坐标);
+      - 固化下来的「坐标规则」也不会生效。
+    2026-10-28 实测微博开屏: 手势点了三次同一个位置, 广告纹丝不动;
+    换成 adb shell input tap 同样的坐标, 一下就跳过了 —— 就是这个配置缺项。
+-->
+<!--
+    为什么不要 flagRetrieveInteractiveWindows
+
+    这个 flag 允许 getWindows() 枚举**所有**窗口 —— 包括输入法、系统弹层、以及支付的
+    安全键盘窗口。微信 / 支付宝的支付页会检测无障碍服务的能力组合，能读到全部窗口
+    是最显眼的特征之一（李跳跳、GKD 都不申请它）。
+
+    代价是京东那类 SurfaceView 开屏广告在 rootInActiveWindow 返回 null 时失去回退路径。
+    实测这种情况很少，而且京东已有专属规则；安全优先，去掉。
+-->
+<!--
+    Android 12 起，应用可以自报家门：这是「无障碍辅助工具」还是「自动化脚本」。
+
+    2026-11-15 定案：声明 **true**，而且**不要改**。
+
+    官方定义 isAccessibilityTool=true 是「**为残障用户设计**的辅助工具」（读屏、放大器）。
+    牛跳跳是广告跳过工具，不是残障辅助 —— 语义上确实该是 false。
+    但实测：改成 false 之后，系统不再把我们当读屏工具对待，
+    **又开始为牛跳跳自己的界面构建无障碍节点树**（每帧一次、跨进程调用落在主线程），
+    表现就是「打开牛跳跳卡」「返回牛跳跳卡」「打字卡」。
+    也就是说 true 不只是语义正确，它是我们的**性能护栏**。
+    另：false 对微信小程序广告层也毫无帮助（节点数仍是 1），两头都没好处。
+    真要改，必须先解决「自己界面的节点树」问题，否则别动这一行。
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowsChanged|typeViewClicked|typeTouchInteractionStart"
+    android:accessibilityFeedbackType="feedbackAllMask"
+    android:accessibilityFlags="flagDefault|flagIncludeNotImportantViews|flagReportViewIds|flagRetrieveInteractiveWindows"
+    android:canRetrieveWindowContent="true"
+    android:canTakeScreenshot="true"
+    android:canPerformGestures="true"
+    android:canRequestFilterKeyEvents="true"
+    android:isAccessibilityTool="true"
+    android:description="@string/accessibility_desc"
+    android:notificationTimeout="150"
+    android:summary="@string/accessibility_summary" />

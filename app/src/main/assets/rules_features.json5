@@ -1,0 +1,142 @@
+{
+  id: -244,
+  name: '牛跳跳内置功能规则',
+  version: 2,
+  apps: [{
+    id: 'com.alibaba.android.rimet',
+    name: '钉钉',
+    groups: [{
+      key: 1,
+      name: '功能类-查看原图',
+      desc: '查看图片时自动点击原图；按新事件匹配，沿用原生冷却，不限制整个图片页的总次数。',
+      enable: true,
+      fastQuery: true,
+      actionCd: 1000,
+      resetMatch: 'activity',
+      activityIds: [
+        'com.alibaba.android.dingtalk.photoui.activitys.PicViewActivity',
+        'com.alibaba.android.dingtalk.photoui.activitys.PicViewFullScreenActivity',
+        'com.alibaba.android.dingtalk.photoui.activitys.AlbumPreviewActivity',
+        'com.alibaba.android.dingtalk.photoui.activitys.PictureListActivity',
+      ],
+      rules: [{
+        key: 0,
+        matches: '[vid="photo_page_download_origin"][text*="查看原图"][clickable=true][visibleToUser=true]',
+      }],
+    }],
+  }, {
+    id: 'com.chinaath.szxd',
+    name: '数字心动',
+    groups: [{
+      key: -1,
+      name: '开屏广告',
+      desc: '规则库未收录此应用，放内置层使 dedicatedSplashApps 收录它，应用总闸与应用开关随之默认可用。',
+      enable: true,
+      fastQuery: true,
+      matchTime: 10000,
+      actionMaximum: 1,
+      resetMatch: 'app',
+      rules: [{
+        key: 0,
+        matches: '[vid="adBangsTimer"][visibleToUser=true]',
+      }],
+    }],
+  }, {
+    id: 'com.tencent.mm',
+    name: '微信',
+    groups: [{
+      key: 7,
+      name: '功能类-自动[选中]发送原图',
+      desc: '发送按钮显示选图数量时自动勾选一次原图；退出选图页或取消全部图片后重新就绪，保留本轮手动取消原图的选择。',
+      fastQuery: true,
+      resetMatch: 'match',
+      actionCd: 1000,
+      activityIds: ['.plugin.gallery.ui.AlbumPreviewUI', '.plugin.gallery.ui.ImagePreviewUI', '.plugin.picker.LocalMediaPickerUI', '.plugin.picker.preview.LocalMediaPreviewUI'],
+      rules: [{
+        key: 1,
+        actionMaximum: 1,
+        matches: '@[clickable=true][desc^="未选中" || desc^="未選定" || desc^="Unselected"] + [text="原图" || text="原圖" || text="Full Image"][visibleToUser=true]',
+        anyMatches: 'Button[text~="发送[（(][1-9][0-9]*[)）]"][clickable=true][visibleToUser=true]',
+      }, {
+        key: 2,
+        actionMaximumKey: 1,
+        matches: '@[clickable=true] > [checkable=true][checked=false] + [text="原图" || text="原圖" || text="Full Image"][visibleToUser=true]',
+        anyMatches: 'Button[text~="发送[（(][1-9][0-9]*[)）]"][clickable=true][visibleToUser=true]',
+      }, {
+        key: 3,
+        actionMaximumKey: 1,
+        matches: '[clickable=true][desc^="未选中" || desc^="未選定" || desc^="Unselected"][desc*="原图" || desc*="原圖" || desc*="Full Image"][text=null]',
+        anyMatches: 'Button[text~="发送[（(][1-9][0-9]*[)）]"][clickable=true][visibleToUser=true]',
+      }, {
+        key: 4,
+        preKeys: [1, 2, 3, 5, 6, 7],
+        action: 'none',
+        actionCd: 0,
+        matches: ['[text="原图"][visibleToUser=true]', 'Button[text="发送"][visibleToUser=true]'],
+      }, {
+        key: 5,
+        preKeys: [4],
+        actionCdKey: 1,
+        matches: '@[clickable=true][desc^="未选中" || desc^="未選定" || desc^="Unselected"] + [text="原图" || text="原圖" || text="Full Image"][visibleToUser=true]',
+        anyMatches: 'Button[text~="发送[（(][1-9][0-9]*[)）]"][clickable=true][visibleToUser=true]',
+      }, {
+        key: 6,
+        preKeys: [4],
+        actionCdKey: 1,
+        matches: '@[clickable=true] > [checkable=true][checked=false] + [text="原图" || text="原圖" || text="Full Image"][visibleToUser=true]',
+        anyMatches: 'Button[text~="发送[（(][1-9][0-9]*[)）]"][clickable=true][visibleToUser=true]',
+      }, {
+        key: 7,
+        preKeys: [4],
+        actionCdKey: 1,
+        matches: '[clickable=true][desc^="未选中" || desc^="未選定" || desc^="Unselected"][desc*="原图" || desc*="原圖" || desc*="Full Image"][text=null]',
+        anyMatches: 'Button[text~="发送[（(][1-9][0-9]*[)）]"][clickable=true][visibleToUser=true]',
+      }],
+    }, {
+      key: 9,
+      name: '功能类-自动查看原图',
+      desc: '自动点击底部左侧[查看原图]按钮。',
+      activityIds: ['.ui.chatting.gallery.ImageGalleryUI', '.ui.LauncherUI'],
+      rules: [{
+        key: 0,
+        fastQuery: true,
+        anyMatches: [
+          '[text^="查看原图"][text!~="查看原图[ ]*0+(?:[.]0+)?[ ]*[Kk][Bb]?[ ]*"][clickable=true][visibleToUser=true]',
+          '[vid="cnb"][text^="查看原图"][text!~="查看原图[ ]*0+(?:[.]0+)?[ ]*[Kk][Bb]?[ ]*"][clickable=true][visibleToUser=true]',
+        ],
+      }, {
+        key: 1,
+        fastQuery: true,
+        matches: '[text^="原图"][text!="原图"][text!~="原图[ ]*0+(?:[.]0+)?[ ]*[Kk][Bb]?[ ]*"][clickable=true][visibleToUser=true]',
+      }],
+    }],
+  }, {
+    id: 'com.tencent.mobileqq',
+    name: 'QQ',
+    groups: [{
+      key: 10,
+      name: '功能类-自动[勾选]原图',
+      desc: '每轮选图自动勾选一次原图；取消全部图片后可重新触发，保留手动取消原图的选择。',
+      resetMatch: 'app',
+      fastQuery: true,
+      actionCd: 1000,
+      activityIds: ['.activity.SplashActivity', 'com.tencent.qqnt.qbasealbum.WinkHomeActivity', '.activity.photo.album.NewPhotoListActivity'],
+      rules: [{
+        key: 0,
+        actionMaximum: 1,
+        matches: '@CheckBox[checked=false][clickable=true][visibleToUser=true] + [text="原图"] + Button[text~="发送[（(][1-9][0-9]*[)）]"][visibleToUser=true]',
+      }, {
+        key: 1,
+        preKeys: [0, 2],
+        action: 'none',
+        actionCd: 0,
+        matches: '@CheckBox[clickable=true][visibleToUser=true] + [text="原图"] + Button[text="发送"][visibleToUser=true]',
+      }, {
+        key: 2,
+        preKeys: [1],
+        actionCdKey: 0,
+        matches: '@CheckBox[checked=false][clickable=true][visibleToUser=true] + [text="原图"] + Button[text~="发送[（(][1-9][0-9]*[)）]"][visibleToUser=true]',
+      }],
+    }],
+  }],
+}

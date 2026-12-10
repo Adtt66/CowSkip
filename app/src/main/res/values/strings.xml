@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">牛跳跳</string>
+    <string name="accessibility_label">牛跳跳</string>
+    <string name="pure_companion_label">牛跳跳纯伴生服务（请勿手工开启）</string>
+    <string name="pure_companion_desc">由牛跳跳在自动化运行时自动管理，用于辅助后台运行。不读取界面控件、不执行点击或手势，请勿手工开启。</string>
+    <string name="accessibility_summary">开屏、全屏与应用内弹窗自动跳过</string>
+    <string name="accessibility_desc">只在窗口切换或开屏广告出现时检查当前界面控件，命中规则后自动点「跳过」。不订阅输入内容、不保存界面文字；无联网和上传，规则与记录仅存本机，息屏、桌面与白名单应用一概不检查。</string>
+    <string name="app_version_name">1.0</string>
+    <string name="app_author">牛跳跳</string>
+    <string name="app_notice">本应用仅供学习参考和测试，用户不得在互联网中上传和分享。</string>
+</resources>

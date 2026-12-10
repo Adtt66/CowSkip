@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 新图标底板色（取自 yangtiaotiao_icon_green.svg 的绿底） -->
+    <color name="yangtiaotiao_icon_background">#FF22CC77</color>
+</resources>

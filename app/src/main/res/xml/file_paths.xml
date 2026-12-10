@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="run_logs" path="logs/" />
+    <!-- 检查更新下载的 APK 放在 filesDir/update/，交给系统安装器需要 FileProvider 授权 -->
+    <files-path name="apk_update" path="update/" />
+</paths>

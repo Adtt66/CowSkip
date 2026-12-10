@@ -1,0 +1,1716 @@
+{
+  "id": -2026120401,
+  "name": "牛跳跳内置补充规则",
+  "version": 1,
+  "_sheepskip": {
+    "disabledRuleIds": [
+      "gkd:cn.damai:0:0:0",
+      "gkd:com.xunmeng.pinduoduo:2:0:0"
+    ],
+    "note": "原生 GKD 定义；旧版历史适配说明保留在每条规则的元数据中。"
+  },
+  "apps": [
+    {
+      "id": "tv.danmaku.bili",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 1754781749,
+              "name": "brand_bili_count_down",
+              "matches": [
+                "[vid=\"tv.danmaku.bili:id/count_down\"]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_bili_count_down",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "",
+                "appName": ""
+              }
+            }
+          ]
+        },
+        {
+          "key": -1117791197,
+          "name": "分段广告-视频暂停广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -1144360310,
+              "name": "brand_bili_pause_ad_cancel",
+              "matches": [
+                "[text*=\"秒后将展示广告\"][visibleToUser=true]",
+                "[text=\"取消\"][visibleToUser=true]"
+              ],
+              "activityIds": [
+                "com.bilibili.ship.theseus.detail.UnitedBizDetailsActivity"
+              ],
+              "actionMaximum": 6,
+              "actionCd": 0,
+              "action": "clickCenter",
+              "_sheepskip": {
+                "id": "brand_bili_pause_ad_cancel",
+                "source": "GKD",
+                "category": "POPUP",
+                "type": "segment_ad",
+                "note": "2026-11-24 重写。原版 `@[text=\"取消\"][clickable=true] <<n [vid=\"video_container\"]` 一直不命中：B站这条 toast 里的「取消」不是 clickable 节点，且结构里没有 video_container 祖先。用户截图证实：暂停瞬间左下角弹「1秒后将展示广告  取消」，1 秒内点掉就不会出广告 —— 这是拦截不是善后。上下文用「秒后将展示广告」锁定，避免误点播放器其它「取消」；ak=clickCenter 走真实触摸；cd=0 抢时间。",
+                "appName": ""
+              }
+            },
+            {
+              "key": 2073434993,
+              "name": "brand_bili_pause_panel_close",
+              "matches": [
+                "[text*=\"前往观看\"][visibleToUser=true]",
+                "[desc=\"关闭\"][visibleToUser=true]"
+              ],
+              "activityIds": [
+                "com.bilibili.ship.theseus.detail.UnitedBizDetailsActivity"
+              ],
+              "actionMaximum": 4,
+              "actionCd": 1000,
+              "action": "clickCenter",
+              "_sheepskip": {
+                "id": "brand_bili_pause_panel_close",
+                "source": "GKD",
+                "category": "POPUP",
+                "type": "segment_ad",
+                "note": "2026-11-24 新增（用户截图：暂停广告面板标题行最右侧有一个 X，约在屏幕 94% 横向 / 30% 纵向）。上下文用「前往观看」——它只在推广面板里出现（普通视频卡是「播放」，没有这个按钮），用来把动作锁在面板打开的时刻；匹配用 contentDescription=关闭。若实测不触发，说明这个 X 是自绘图标（无 desc），再换成按位置点（pt 比例 0.942,0.298）。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.Qunar",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 437028988,
+              "name": "brand_qunar_close",
+              "matches": [
+                "[text^=\"关闭\"][text.length<8][clickable=true]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_qunar_close",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.coolapk.market",
+      "groups": [
+        {
+          "key": 1494935780,
+          "name": "信息流广告-关闭反馈",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 950347698,
+              "name": "brand_coolapk_ad_dismiss",
+              "matches": [
+                "[text=\"无法关闭\"][visibleToUser=true]",
+                "[text=\"不感兴趣\"][visibleToUser=true]"
+              ],
+              "actionMaximum": 2,
+              "fastQuery": true,
+              "actionCd": 1000,
+              "action": "clickCenter",
+              "_sheepskip": {
+                "id": "brand_coolapk_ad_dismiss",
+                "source": "GKD",
+                "category": "INAPP",
+                "type": "segment_ad",
+                "note": "2026-11-19 实测：酷安信息流广告点 close_view 后弹出反馈菜单，菜单里的「不感兴趣」是不可点的 TextView（clk=false，父行才可点）。订阅 key1/key2 要求 [clickable=true] 或 @[clickable=true] >(1,2)，我们的求值返回空，第二步永远不发生。这里补一条不要求 clickable 的规则，由动作层向上找可点祖先或直接派手势；只在出现该文案时触发。 2026-11-24 三次修正：加上下文选择器 [text=\"无法关闭\"]——它只在酷安广告反馈菜单里出现，用来证明『此刻确实在反馈菜单』。原来没有上下文、没有 activityIds，被引擎的『无上下文证据』闸挡下（日志 FQ 跳过 ... dismissal=false act=false ctx=false ad=false），所以第一步点开菜单后第二步永远不执行。同时改 clickCenter 走真实触摸。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.mfcloudcalculate.networkdisk",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -1288574372,
+              "name": "brand_123_splash_circle_close",
+              "matches": [
+                "[vid=\"sdm_myoffer_btn_close_id\" || vid=\"anythink_myoffer_btn_close_id\"][clickable=true]"
+              ],
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_123_splash_circle_close",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-23 恢复单条写法：[vid=A || vid=B] 是 GKD 合法语法（方括号内的 || 就是属性「或」，订阅库 601 处同款）。之前误判为语法错误拆成两条，已合并回一条；补上 clickable=true 作为可点性约束。",
+                "appName": ""
+              }
+            },
+            {
+              "key": -2057367708,
+              "name": "brand_123_splash_skip_vid",
+              "matches": [
+                "[vid=\"cj_splash_skip_text\"]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_123_splash_skip_vid",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "",
+                "appName": ""
+              }
+            }
+          ]
+        },
+        {
+          "key": 624804732,
+          "name": "会员弹窗",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 2111877,
+              "name": "brand_123_popup_vip",
+              "matches": [
+                "@ImageView[clickable=true][width>800][height<300] + [desc=\"畅享无广告纯净体验\"]"
+              ],
+              "actionCd": 3000,
+              "position": {
+                "left": "width * 0.92",
+                "top": "height * 0.9"
+              },
+              "action": "clickCenter",
+              "_sheepskip": {
+                "id": "brand_123_popup_vip",
+                "source": "GKD",
+                "category": "POPUP",
+                "type": "full_ad",
+                "note": "2026-11-17 实测定案：这个会员推广弹窗是 Compose 底部弹层，**按返回键关不掉** —— 引擎的 GLOBAL_ACTION_BACK 派过去后弹层纹丝不动（物理返回键能关，但无障碍服务发不出按键事件）。真正有效的是弹层顶部那条通栏 ImageView 的**右下角**（X 画在那儿，实测点 (1330,1750) 弹层消失；点通栏正中没用）。树里通栏与标题是**兄弟**（活动专享 → 通栏 → 标题），用兄弟关系 `+` 定位；落点用 GKD 的 pos 写相对比例：width*0.92 / height*0.9。",
+                "appName": ""
+              }
+            },
+            {
+              "key": 2107897,
+              "name": "brand_123_popup_red",
+              "matches": [
+                "[desc*=\"累计看\"]"
+              ],
+              "actionCd": 3000,
+              "action": "back",
+              "_sheepskip": {
+                "id": "brand_123_popup_red",
+                "source": "GKD",
+                "category": "POPUP",
+                "type": "full_ad",
+                "note": "",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.quark.browser",
+      "groups": [
+        {
+          "key": 624804732,
+          "name": "会员弹窗",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 1095104490,
+              "name": "brand_quark_vip_back",
+              "matches": [
+                "[text=\"小说会员收银台\"]"
+              ],
+              "actionMaximum": 3,
+              "actionCd": 4000,
+              "action": "back",
+              "_sheepskip": {
+                "id": "brand_quark_vip_back",
+                "source": "GKD",
+                "category": "INAPP",
+                "type": "local_ad",
+                "note": "WebView 的 text 就是它自己的页面标题「小说会员收银台」，这层节点每次抓树都稳定可读；再往下的「开通VIP阅读无广告」「关闭广告」时有时无 —— WebView 虚拟子节点在应用侧getChild 不稳定（同一页面 3 次抓树，一次 202 节点带内容、两次 194 节点只剩壳）。拿稳定的那层当触发，动作用返回键。 会话上限放到 20：实测一次阅读里这个弹窗会反复弹出，原来 n=3 用完就不再关了；靠 cd=4s 防连按即可。 2026-11-08 会话上限 20→3：收银台关掉后不该继续按返回，否则会一路退回书架。",
+                "appName": ""
+              }
+            }
+          ]
+        },
+        {
+          "key": 1630770413,
+          "name": "阅读页插页广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -2125491971,
+              "name": "brand_quark_read_ad_vid",
+              "matches": [
+                "[vid=\"reader_root_view\"][visibleToUser=true]",
+                "[vid=\"reader_mixed_ad_page_ad_container\"]"
+              ],
+              "actionMaximum": 20,
+              "actionCd": 2000,
+              "swipeArg": {
+                "start": {
+                  "x": "screenWidth * 0.85",
+                  "y": "screenHeight / 2"
+                },
+                "end": {
+                  "x": "screenWidth * 0.15",
+                  "y": "screenHeight / 2"
+                },
+                "duration": 300
+              },
+              "action": "swipe",
+              "_sheepskip": {
+                "id": "brand_quark_read_ad_vid",
+                "source": "GKD",
+                "category": "INAPP",
+                "type": "local_ad",
+                "note": "阅读页整页广告的容器 ID（实测树：reader_root_view > reader_mixed_ad_page_ad_container [4,803][1436,2365]）。ID 比文案稳：这一页的文案随广告主变化，2026-11-06 抓到的树里根本没有「赞助正版章节」，只有「支持正版阅读…」和「夸克小说」。 2026-11-08 冷却 3s→2s：用户反馈「个别广告会延迟划走」。翻页后新广告出现时，上一条左滑的冷却还没过，只能干等 —— 这不是没扫到，是被自己的冷却卡住。仍保留 2 秒：同一页广告万一左滑没生效，2 秒后会重试；生效了页面已变，规则自然不再命中。",
+                "appName": ""
+              }
+            },
+            {
+              "key": -1465804351,
+              "name": "brand_quark_read_ad_text",
+              "matches": [
+                "[vid=\"reader_root_view\"][visibleToUser=true]",
+                "[text*=\"广告收入将分给作者\"]"
+              ],
+              "actionMaximum": 20,
+              "actionCd": 2000,
+              "swipeArg": {
+                "start": {
+                  "x": "screenWidth * 0.85",
+                  "y": "screenHeight / 2"
+                },
+                "end": {
+                  "x": "screenWidth * 0.15",
+                  "y": "screenHeight / 2"
+                },
+                "duration": 300
+              },
+              "action": "swipe",
+              "_sheepskip": {
+                "id": "brand_quark_read_ad_text",
+                "source": "GKD",
+                "category": "INAPP",
+                "type": "local_ad",
+                "note": "兜底：容器 ID 换掉时按文案触发。这句是广告页专属，正文里不会出现。 2026-11-08 冷却 4s→2s：用户反馈「个别广告会延迟划走」。翻页后新广告出现时，上一条左滑的冷却还没过，只能干等 —— 这不是没扫到，是被自己的冷却卡住。仍保留 2 秒：同一页广告万一左滑没生效，2 秒后会重试；生效了页面已变，规则自然不再命中。",
+                "appName": ""
+              }
+            },
+            {
+              "key": -835282189,
+              "name": "brand_quark_read_ad_remove_tag",
+              "matches": [
+                "[vid=\"reader_root_view\"][visibleToUser=true]",
+                "[vid=\"append_element_view_remove_ad\" || text=\"去广告\"][visibleToUser=true]"
+              ],
+              "actionMaximum": 4,
+              "actionCd": 1000,
+              "swipeArg": {
+                "start": {
+                  "x": "screenWidth * 0.85",
+                  "y": "screenHeight / 2"
+                },
+                "end": {
+                  "x": "screenWidth * 0.15",
+                  "y": "screenHeight / 2"
+                },
+                "duration": 300
+              },
+              "action": "swipe",
+              "_sheepskip": {
+                "id": "brand_quark_read_ad_remove_tag",
+                "source": "GKD",
+                "category": "INAPP",
+                "type": "local_ad",
+                "note": "2026-11-24 新增（用户截图：夸克小说阅读页插页广告「领取阅读惊喜红包 / 看视频领红包」，右上角有「去广告 ▾」）。这一版广告页的稳定特征是右上角胶囊：容器 `append_element_view_remove_ad_ll`（可点）内含 `append_element_view_remove_ad`（文字「去广告」）。用户定板：**只识别、不点击**，识别到就左滑翻页跳过 —— 与夸克「只许滑动/返回」的零误触约束一致。实测点击该胶囊在当前版本无反应，所以滑动是唯一可靠动作。",
+                "appName": ""
+              }
+            }
+          ]
+        },
+        {
+          "key": 873375836,
+          "name": "激励广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 372457940,
+              "name": "brand_quark_reward_ad_back",
+              "matches": [
+                "[text*=\"点击广告成功跳转\"]"
+              ],
+              "actionMaximum": 2,
+              "actionCd": 3000,
+              "action": "back",
+              "_sheepskip": {
+                "id": "brand_quark_reward_ad_back",
+                "source": "GKD",
+                "category": "INAPP",
+                "type": "local_ad",
+                "note": "激励视频广告页（点「看视频领红包」之后进去的那种，广告主是千问一类）。顶部固定文案「点击广告成功跳转，即可获得奖励」，底部「点击广告，下载安装或成功跳转拿奖励」。2026-11-08 按用户要求直接退出：这类奖励基本兑不了，不值得为它停留。用 back 而不是左滑 —— 这一页整屏是广告，没有可点的关闭位，返回是唯一不误触的出口。n=2 是防呆：退到阅读页后同一段文案若还在（WebView 残留），不该无限按返回。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.baidu.netdisk",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 646917104,
+              "name": "brand_netdisk_skip_text",
+              "matches": [
+                "[text*=\"跳过\"][clickable=true][width<500][height<300]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_netdisk_skip_text",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-09 用户反馈百度网盘跳不过：原规则用 `[vid=\"fl_ad_container\"] > [text*=\"跳过\"]`，要求「跳过」是容器的**直接子节点**，实际层级更深，一次都没命中。补一条通用文案兜底；广告层 fl_ad_container 仍是上下文证据。",
+                "appName": ""
+              }
+            },
+            {
+              "key": 1898729694,
+              "name": "brand_netdisk_ad_skip",
+              "matches": [
+                "[vid=\"fl_ad_container\"] > [text*=\"跳过\"]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_netdisk_ad_skip",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "百度网盘的广告是盖在 MainActivity 首页上的 fl_ad_container 浮层，里面「品牌广告 / 跳过 04」大概启动后 3~5 秒才进树。限定容器 + 节点点击，比通用文案规则更快更稳。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.tencent.mm",
+      "groups": [
+        {
+          "key": 1959854199,
+          "name": "小程序启动广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -181801742,
+              "name": "brand_wx_appbrand_skip",
+              "matches": [
+                "[text=\"广告\" || text=\"廣告\"][visibleToUser=true]",
+                "[text=\"跳过\"][visibleToUser=true]"
+              ],
+              "excludeMatches": [
+                "[text*=\"报销\" || text*=\"支付交易账单\" || text*=\"支付密码\" || text=\"确认支付\"][visibleToUser=true]"
+              ],
+              "activityIds": [
+                ".plugin.appbrand.ui.AppBrandUI",
+                ".plugin.appbrand.launching.AppBrandLaunchProxyUI",
+                ".plugin.appbrand.ui.AppBrandPluginUI"
+              ],
+              "actionMaximum": 3,
+              "actionCd": 1000,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_wx_appbrand_skip",
+                "source": "GKD",
+                "category": "INAPP",
+                "type": "full_ad",
+                "note": "微信小程序的启动插屏广告（如 7Kid/京东系），左上角是微信原生控件「跳过」+「N秒」倒计时，点它即进首页。限定 Activity 到 AppBrandUI*，同时要求可见广告标识，并排除报销及支付内容；小程序容器本身不等于开屏广告。cd=1 是因为广告只倒计时 4 秒，慢了就没意义。2026-11-07 实测：uiautomator 抓微信只有 1 个节点（UiAutomation 被防），但无障碍服务需要支持读屏，预期可读，需实机验证。 2026-11-23：activityIds 改用 .plugin.appbrand.* 完整短名（原来写 AppBrandUI00..09 这种类名实例不存在，插件化后只有 AppBrandUI 基类 + 插件容器）。",
+                "appName": ""
+              }
+            }
+          ]
+        },
+        {
+          "key": 1576662797,
+          "name": "开屏广告-微信小程序",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 1632045538,
+              "name": "brand_wxmp_skip",
+              "matches": [
+                "[text=\"广告\" || text=\"廣告\"][visibleToUser=true]",
+                "[text^=\"跳过\"][text.length<10][width<500 && height<300][visibleToUser=true]"
+              ],
+              "excludeMatches": [
+                "[text*=\"报销\" || text*=\"支付交易账单\" || text*=\"支付密码\" || text=\"确认支付\"][visibleToUser=true]"
+              ],
+              "activityIds": [
+                ".plugin.appbrand.ui.AppBrandUI",
+                ".plugin.appbrand.launching.AppBrandLaunchProxyUI",
+                ".plugin.appbrand.ui.AppBrandPluginUI"
+              ],
+              "matchTime": 6000,
+              "actionMaximum": 1,
+              "actionDelay": 800,
+              "actionCd": 1000,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_wxmp_skip",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-22 用户要求：小程序里加一条检索「跳过」按钮的规则，固化在包内开屏广告组并默认开启。用 splash 类型（全局默认开），而不是 full_ad（默认关）—— 后者那条 brand_wx_appbrand_skip 实际上 2026-11-24 收紧：补 [text.length<10] 和尺寸闸（宽<500 高<300）。原来只有前缀匹配 + visibleToUser，小程序页面里任何以「跳过」开头的文字都会被点，用户反馈「会误点」。与订阅开屏规则的尺寸口径一致。2026-12-05：补可见广告标识作为前置条件，并排除报销及支付内容，普通内容页的跳过文字不再作为广告证据。",
+                "appName": ""
+              }
+            }
+          ]
+        },
+        {
+          "key": -600989344,
+          "name": "分段广告-朋友圈广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -862156902,
+              "name": "brand_wxmp_moment_ad_tag",
+              "matches": [
+                "[text=\"广告\"][visibleToUser=true]"
+              ],
+              "activityIds": [
+                ".plugin.sns.ui.SnsTimeLineUI",
+                ".plugin.sns.ui.improve.ImproveSnsTimelineUI"
+              ],
+              "actionMaximum": 4,
+              "fastQuery": true,
+              "actionCd": 1000,
+              "action": "clickCenter",
+              "_sheepskip": {
+                "id": "brand_wxmp_moment_ad_tag",
+                "source": "GKD",
+                "category": "POPUP",
+                "type": "segment_ad",
+                "note": "2026-11-24 第 1 步：点朋友圈广告卡右上「广告 ▾」。原文案精确匹配，加 fq:true 走系统索引，避免朋友圈信息流树太大被裁。activityIds 限定 SNS 两页。",
+                "appName": ""
+              }
+            },
+            {
+              "key": 380544504,
+              "name": "brand_wxmp_moment_ad_close",
+              "matches": [
+                "[text=\"关闭该广告\"][visibleToUser=true]"
+              ],
+              "activityIds": [
+                ".plugin.sns.ui.SnsTimeLineUI",
+                ".plugin.sns.ui.improve.ImproveSnsTimelineUI"
+              ],
+              "actionMaximum": 4,
+              "fastQuery": true,
+              "actionCd": 1000,
+              "action": "clickCenter",
+              "_sheepskip": {
+                "id": "brand_wxmp_moment_ad_close",
+                "source": "GKD",
+                "category": "POPUP",
+                "type": "segment_ad",
+                "note": "第 2 步：点「关闭该广告」。订阅里写的是「关闭广告」（少个「该」），所以那 12 条规则一直未命中。",
+                "appName": ""
+              }
+            },
+            {
+              "key": -1062087703,
+              "name": "brand_wxmp_moment_ad_direct",
+              "matches": [
+                "[text=\"直接关闭\"][visibleToUser=true]"
+              ],
+              "activityIds": [
+                ".plugin.sns.ui.SnsTimeLineUI",
+                ".plugin.sns.ui.improve.ImproveSnsTimelineUI"
+              ],
+              "actionMaximum": 4,
+              "fastQuery": true,
+              "actionCd": 1000,
+              "action": "clickCenter",
+              "_sheepskip": {
+                "id": "brand_wxmp_moment_ad_direct",
+                "source": "GKD",
+                "category": "POPUP",
+                "type": "segment_ad",
+                "note": "2026-11-27：点精确文案「直接关闭」。同时覆盖「广告→直接关闭」两步路径，以及「广告→关闭该广告→直接关闭」三步路径，不要求前一步必须命中「关闭该广告」或面板必须有原因标题。保持 SNS 两页准入；切到独立 dialog.f4 的原因面板由专属规则处理。",
+                "appName": ""
+              }
+            },
+            {
+              "key": -1138319778,
+              "name": "brand_wxmp_moment_ad_direct_dialog",
+              "matches": [
+                "[text=\"关闭该广告的原因\"][visibleToUser=true]",
+                "[text=\"直接关闭\"][visibleToUser=true]"
+              ],
+              "activityIds": [
+                ".ui.widget.dialog.f4"
+              ],
+              "actionMaximum": 4,
+              "fastQuery": true,
+              "actionCd": 1000,
+              "action": "clickCenter",
+              "_sheepskip": {
+                "id": "brand_wxmp_moment_ad_direct_dialog",
+                "source": "GKD",
+                "category": "POPUP",
+                "type": "segment_ad",
+                "note": "2026-11-27 日志补缺：22:09:17 读到「关闭该广告的原因」后，22:09:19 容器变为 com.tencent.mm.ui.widget.dialog.f4，原 SNS 规则被 activity_mismatch 拒绝。只在该真实容器同时出现原因标题和精确「直接关闭」时点击后者；不放宽「广告」入口，也不在微信其它弹窗仅凭同名按钮执行。",
+                "appName": ""
+              }
+            }
+          ]
+        },
+        {
+          "key": -1390495142,
+          "name": "分段广告-公众号评论广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 23501,
+              "name": "brand_wxmp_article_ad_tag",
+              "matches": [
+                "[text=\"广告\"][visibleToUser=true]"
+              ],
+              "activityIds": [
+                ".plugin.brandservice.ui.timeline.preload.ui.TmplWebViewMMUI",
+                ".plugin.brandservice.ui.timeline.preload.ui.TmplWebView"
+              ],
+              "actionMaximum": 4,
+              "fastQuery": true,
+              "actionCd": 1000,
+              "action": "clickCenter",
+              "_sheepskip": {
+                "id": "brand_wxmp_article_ad_tag",
+                "source": "GKD",
+                "category": "POPUP",
+                "type": "segment_ad",
+                "note": "2026-11-24 三次修正。结构型选择器 @View[childCount<5][bottom<2000] 无法退化成索引键，只能走整树遍历，而微信文章页树太大、被 600 节点上限裁掉，所以永不命中。改回纯文本锚点 + fq:true 强制走系统索引（GKD fastQuery 同路），命中后再由求值层做语义复核。第 1 步：点「广告 ▾」。 2026-11-24 收紧作用域：之前为了绕开『activityIds 对不上』把 a 去掉了，结果这条 [text=\"广告\"] 在微信全局到处生效 —— 小程序开屏上它先点了「广告」标签，把跳过盖掉（用户 23:22 实拍：点开了广告反馈菜单，跳过没点）。现在按实测到的真实容器类名限定：TmplWebViewMMUI / TmplWebView。",
+                "appName": ""
+              }
+            },
+            {
+              "key": 2146346984,
+              "name": "brand_wxmp_article_ad_close",
+              "matches": [
+                "[text=\"关闭此广告\"][visibleToUser=true]"
+              ],
+              "activityIds": [
+                ".plugin.brandservice.ui.timeline.preload.ui.TmplWebViewMMUI",
+                ".plugin.brandservice.ui.timeline.preload.ui.TmplWebView"
+              ],
+              "actionMaximum": 4,
+              "fastQuery": true,
+              "actionCd": 1000,
+              "action": "clickCenter",
+              "_sheepskip": {
+                "id": "brand_wxmp_article_ad_close",
+                "source": "GKD",
+                "category": "POPUP",
+                "type": "segment_ad",
+                "note": "第 2 步：内联菜单「关闭此广告」。公众号广告只有两步，没有原因面板。fq:true 同样走索引，避免菜单在深层节点时抓不到。 2026-11-24 收紧作用域：之前为了绕开『activityIds 对不上』把 a 去掉了，结果这条 [text=\"广告\"] 在微信全局到处生效 —— 小程序开屏上它先点了「广告」标签，把跳过盖掉（用户 23:22 实拍：点开了广告反馈菜单，跳过没点）。现在按实测到的真实容器类名限定：TmplWebViewMMUI / TmplWebView。",
+                "appName": ""
+              }
+            },
+            {
+              "key": 416830376,
+              "name": "brand_wxmp_article_ad_disinterest",
+              "matches": [
+                "[text=\"我不感兴趣\"][visibleToUser=true]"
+              ],
+              "activityIds": [
+                ".plugin.brandservice.ui.timeline.preload.ui.TmplWebViewMMUI",
+                ".plugin.brandservice.ui.timeline.preload.ui.TmplWebView"
+              ],
+              "preKeys": [
+                23501
+              ],
+              "actionMaximum": 4,
+              "fastQuery": true,
+              "actionCd": 1000,
+              "action": "clickCenter",
+              "_sheepskip": {
+                "id": "brand_wxmp_article_ad_disinterest",
+                "source": "GKD",
+                "category": "POPUP",
+                "type": "segment_ad",
+                "note": "在公众号文章页点过右上角广告入口后才执行精确文案「我不感兴趣」；p 依赖同组入口规则 key，避免仅凭文章正文同名文字出手。只限定已观察到的 TmplWebViewMMUI/TmplWebView，不扩展到小程序容器。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.xunlei.downloadprovider",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 510941561,
+              "name": "brand_xunlei_skip_vid",
+              "matches": [
+                "[vid=\"wm_splash_jump_tv\"]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_xunlei_skip_vid",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-09 实测迅雷开屏（旺脉 SDK）：跳过按钮是 TextView，text=\"1 | 跳过\"，vid=wm_splash_jump_tv，bounds=[1184,195][1405,283]，clickable=true。这个节点在无障碍树里完整可读，用 id 命中比文案稳（文案的倒计时位数会变）。",
+                "appName": ""
+              }
+            },
+            {
+              "key": -1340743483,
+              "name": "brand_xunlei_skip_text",
+              "matches": [
+                "[text*=\"跳过\"][clickable=true][width<500][height<300]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_xunlei_skip_text",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "旺脉 SDK 换素材时 id 可能变，留一条文案兜底。限定 clickable + 小尺寸，避免命中「会员去广告」这类顶部横幅文字。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cn.damai",
+      "groups": [
+        {
+          "key": 624804732,
+          "name": "会员弹窗",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -1579420359,
+              "name": "brand_damai_popup_back",
+              "matches": [
+                "[text*=\"限10份\"]"
+              ],
+              "activityIds": [
+                "cn.damai.homepage.MainActivity"
+              ],
+              "actionMaximum": 1,
+              "actionCd": 3000,
+              "action": "back",
+              "_sheepskip": {
+                "id": "brand_damai_popup_back",
+                "source": "GKD",
+                "category": "POPUP",
+                "type": "full_ad",
+                "note": "首页「天天抽奖」弹窗（大麦APP搜666）。用户明确说这一层可以按返回关掉：它的关闭叉是一朵「风车」图形，压着活动热区，点它有风险；弹窗内的「限10份」只在弹窗存在时出现，拿它当触发，绝不会在正常首页按返回。 2026-11-09 补：限定 homepage.MainActivity —— 开屏广告页按返回会直接退出大麦，绝不能在那里派返回。",
+                "appName": ""
+              }
+            },
+            {
+              "key": 1480846290,
+              "name": "brand_damai_popup_back_title",
+              "matches": [
+                "[text*=\"大麦APP搜\"]"
+              ],
+              "activityIds": [
+                "cn.damai.homepage.MainActivity"
+              ],
+              "actionMaximum": 1,
+              "actionCd": 3000,
+              "action": "back",
+              "_sheepskip": {
+                "id": "brand_damai_popup_back_title",
+                "source": "GKD",
+                "category": "POPUP",
+                "type": "full_ad",
+                "note": "同一弹窗换文案时的触发（标题「大麦APP搜666 天天抽奖」）。首页底部虽然也有「天天抽奖」栏目，但那是「大麦 天天抽奖」不带「APP搜」，不会命中。 2026-11-09 补：限定 homepage.MainActivity —— 开屏广告页按返回会直接退出大麦，绝不能在那里派返回。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.alibaba.ailabs.tg",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 1587597090,
+              "name": "brand_genie_skip_text",
+              "matches": [
+                "[text*=\"跳过\"][clickable=true][width<400][height<300]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_genie_skip_text",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "天猫精灵开屏（优量汇）顶部左侧有「跳过 5」胶囊，文案可读时优先点它。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.xiaoxun.xun",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -1535714552,
+              "name": "brand_xiaoxun_skip_text",
+              "matches": [
+                "[text*=\"跳过\"][width<400][height<300]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_xiaoxun_skip_text",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-09 用户截图：小寻绑定设备后出现开屏广告，左上是「5S | 跳过」胶囊。用户说原本用李跳跳能跳过，说明这颗按钮在无障碍树里是可读的文字节点；先用文案精确点，不猜位置。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.smzdm.client.android",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 2046154189,
+              "name": "brand_smzdm_skip",
+              "matches": [
+                "[vid=\"tv_skip\"]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_smzdm_skip",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-09 实测：什么值得买开屏（WelComeActivity）树里只有 5 个节点，跳过按钮是 TextView id=tv_skip text=\"跳过 N\" CLICK，bounds 1177,213-1387,301；另有 tv_ads_tag「广告」、swipe_area 全屏热区。规则库原本只有 6 条弹窗规则、没有开屏规则，所以一次都跳不掉。用 id 命中，倒计时位数变化不受影响。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.baidu.BaiduMap",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 467978823,
+              "name": "brand_baidumap_skip_text",
+              "matches": [
+                "[text*=\"跳过\"][width<500][height<300]"
+              ],
+              "matchTime": 15000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_baidumap_skip_text",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-09 实测百度地图开屏（MapsActivity）：树里只有 3 个节点 —— map_container、「品牌广告」、「跳过 05」CLICK @Rect(1135,70-1387,175)。文案节点可读，直接点。2026-11-15：广告浮层迟到约 5 秒、按钮带 2 秒倒计时，倒计时结束后按钮才是可读节点，7 秒窗口刚好卡在边界上 —— 放宽到 15 秒。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.qiyi.video",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -1653661038,
+              "name": "brand_iqiyi_close",
+              "matches": [
+                "[text=\"关闭\"][width<300][height<120]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 2,
+              "action": "clickCenter",
+              "_sheepskip": {
+                "id": "brand_iqiyi_close",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-10 实测：`performAction(ACTION_CLICK)` 在爱奇艺这套广告上返回 true 但界面没变化（日志 CLICK ancestor=true，随后没有任何手势），而同一坐标用系统 `input tap` 一次就关掉了。所以这里用 clickCenter 直接派手势，按压时长同时从 80ms 提到 120ms。n=2 允许第一次落空后再试一次（广告 SDK 常在 1.5 秒后才绑定监听）。",
+                "appName": ""
+              }
+            }
+          ]
+        },
+        {
+          "key": 644325330,
+          "name": "全屏广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -57934352,
+              "name": "brand_iqiyi_anim_close",
+              "matches": [
+                "@[clickable=true] > [text=\"关闭广告动画\"]"
+              ],
+              "activityIds": [
+                "org.qiyi.android.video.MainActivity"
+              ],
+              "actionMaximum": 3,
+              "action": "clickCenter",
+              "_sheepskip": {
+                "id": "brand_iqiyi_anim_close",
+                "source": "GKD",
+                "category": "POPUP",
+                "type": "full_ad",
+                "note": "2026-11-11 用户要求：爱奇艺首页每次进来都有一段「广告动画」，右上角有「关闭广告动画」胶囊，必须自动点掉。实测树结构（1220x2656 / 1440x3168 同构）：可点 LinearLayout[vid=unused_res_a] bounds=[985,493][1405,619]，其唯一子节点是 TextView text=\"关闭广告动画\"（vid 也是 unused_res_a）。所以用「文案锚点 + 父节点可点」定位，不碰坐标为。ak=clickCenter 与开屏那条一致（爱奇艺只认真实触摸）。放在全屏广告类型下，不受「全屏品牌广告」兜底开关影响。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.netease.cloudmusic",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 2090643901,
+              "name": "brand_netease_skip_vid",
+              "matches": [
+                "[vid=\"skipBtn\"]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_netease_skip_vid",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.jingdong.app.mall",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 2051754208,
+              "name": "brand_jd_skip_text",
+              "matches": [
+                "[text=\"跳过\"]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_jd_skip_text",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.sankuai.meituan.takeoutnew",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 928724131,
+              "name": "brand_mtwm_skip_text",
+              "matches": [
+                "[text=\"跳过\"]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_mtwm_skip_text",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.MobileTicket",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 748169648,
+              "name": "brand_12306_skip_vid",
+              "matches": [
+                "[vid=\"tv_skip\"]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_12306_skip_vid",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.ct.client",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 355836081,
+              "name": "brand_telecom_skip_vid",
+              "matches": [
+                "[vid=\"btSkip\"]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_telecom_skip_vid",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.sina.weibo",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -287586146,
+              "name": "brand_weibo_skip_text",
+              "matches": [
+                "[text=\"跳过\"]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_weibo_skip_text",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.greenpoint.android.mc10086.activity",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 995739477,
+              "name": "brand_cmcc_splash_video_pos",
+              "matches": [
+                "[vid=\"video_layout\"][clickable=true]"
+              ],
+              "matchTime": 10000,
+              "actionMaximum": 1,
+              "position": {
+                "right": "width*0.13",
+                "top": "height*0.05"
+              },
+              "action": "clickCenter",
+              "_sheepskip": {
+                "id": "brand_cmcc_splash_video_pos",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "",
+                "appName": ""
+              }
+            },
+            {
+              "key": -1744432660,
+              "name": "brand_cmcc_splash_skip_vid",
+              "matches": [
+                "[vid=\"video_time_skip\"]"
+              ],
+              "matchTime": 12000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_cmcc_splash_skip_vid",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-14 实测: 跳过按钮是可读 TextView, text='3 跳过', clickable=true, Rect(1138,138-1383,245)。此前读不到是因为 nodeLimit=200 把它切掉(实际 185 节点, 它排在首页内容之后)。",
+                "appName": ""
+              }
+            },
+            {
+              "key": 1757099698,
+              "name": "brand_cmcc_splash_skip_text",
+              "matches": [
+                "[text*=\"跳过\"][clickable=true][width<400][height<200]"
+              ],
+              "matchTime": 20000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_cmcc_splash_skip_text",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-14 实测: 节点 text='3 跳过'(含数字前缀), 纯 vid 选择器未命中, 改用包含匹配。Rect 245x107, clickable。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.flyersoft.seekbooks",
+      "groups": []
+    },
+    {
+      "id": "com.youku.phone",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 1332751401,
+              "name": "brand_youku_splash_skip",
+              "matches": [
+                "[vid=\"splash_ad_txt_skip\"]"
+              ],
+              "matchTime": 15000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_youku_splash_skip",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-17 从本机增量库固化：优酷开屏的跳过按钮，控件 ID 精确匹配（vid 唯一），不挑 Activity、无通用文案兜底 → 误触面为零。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.wpengapp.lightstart",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 332390748,
+              "name": "brand_lightstart_splash_skip",
+              "matches": [
+                "[vid=\"tv_skip_count\"]"
+              ],
+              "activityIds": [
+                "com.wpengapp.support.activity.LauncherActivity"
+              ],
+              "matchTime": 15000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_lightstart_splash_skip",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-17 从本机增量库固化：控件 ID 精确匹配，Activity 与本机实测一致。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.xxwolo.cc5",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 370983873,
+              "name": "brand_xxwolo_cc5_splash_skip",
+              "matches": [
+                "[vid=\"sdm_myoffer_splash_skip_area\"]"
+              ],
+              "matchTime": 15000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_xxwolo_cc5_splash_skip",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-17 从本机增量库固化：控件 ID 精确匹配。原规则记的 Activity（com.cece.app.MainActivity）属于另一个应用，已去掉 Activity 限制。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.baidu.tieba",
+      "groups": [
+        {
+          "key": 655206653,
+          "name": "全屏品牌广告",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 1106535983,
+              "name": "brand_tieba_splash_skip",
+              "matches": [
+                "[vid=\"skip\"]"
+              ],
+              "matchTime": 15000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_tieba_splash_skip",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-17 贴吧开屏。**待实测**：本机自动固化的是通用文案选择器，本条先用精确的控件 ID，若控件 ID 不符则由订阅兜底；不采用通用文案选择器，避免给所有用户所有应用都加一条宽泛规则。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.nowcasting.activity",
+      "groups": [
+        {
+          "key": 741190918,
+          "name": "开屏广告-彩云天气",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -798071947,
+              "name": "brand_caiyun_splash_skip_text",
+              "matches": [
+                "[vid=\"tobid_splash_skip_text\"] < [vid=\"tobid_splash_skip_ll\"]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_caiyun_splash_skip_text",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "不声明 activityIds：彩云开屏阶段 currentActivity 经常读到 null，声明了会被 REJ6-NULL 整条拒掉（2026-11-30 实测）。页面由 tobid_splash_ 前缀的 vid 自行限定，不需要 Activity 兜底。",
+                "appName": ""
+              }
+            },
+            {
+              "key": 1663191586,
+              "name": "brand_caiyun_splash_skip_text_any",
+              "matches": [
+                "[text*=\"跳过\"][text.length<10][visibleToUser=true][clickable=true]"
+              ],
+              "matchTime": 7000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_caiyun_splash_skip_text_any",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "第三方 SDK 兜底（京东/有道等）。这类开屏的跳过按钮没有 tobid_splash_ 前缀的 vid，只能按可见且可点的「跳过」文字认；限定在彩云包内、开屏类别，且要求 clickable，避免点到纯装饰文案。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.eastmoney.android.berlin",
+      "groups": [
+        {
+          "key": 615351674,
+          "name": "开屏广告-东方财富",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -659501501,
+              "name": "brand_eastmoney_splash_skip",
+              "matches": [
+                "[vid=\"adv_img\"][visibleToUser=true] + Button[id=\"com.eastmoney.android.berlin:id/btn_skip\"][text~=\"跳过( *[0-9])?\"][visibleToUser=true][clickable=true]"
+              ],
+              "activityIds": [
+                "com.eastmoney.android.berlin.activity.MainActivity"
+              ],
+              "matchTime": 5000,
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_eastmoney_splash_skip",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "11.5.8 开屏资源中，广告图 adv_img 紧邻右上角 Button btn_skip；只匹配跳过或带一位倒计时的跳过按钮，不匹配素材与开户入口。待真机核对。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.alibaba.android.rimet",
+      "groups": [
+        {
+          "key": -1417785832,
+          "name": "功能类-自动勾选原图",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -413992013,
+              "name": "brand_dingtalk_album_origin",
+              "matches": [
+                "[vid=\"album_v6_toolbar_origin\" || vid=\"album_v6_preview_origin\"][clickable=true]"
+              ],
+              "activityIds": [
+                "com.alibaba.android.dingtalk.photoui.activitys.AlbumActivity",
+                "com.alibaba.android.dingtalk.photoui.activitys.AlbumPreviewActivity",
+                "com.alibaba.android.dingtalk.photoui.activitys.PictureListActivity"
+              ],
+              "actionMaximum": 1,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_dingtalk_album_origin",
+                "source": "GKD",
+                "category": "INAPP",
+                "type": "feature",
+                "note": "2026-11-23 四次修正（这次是抓树+引擎日志实证，不再是猜测）：钉钉相册页与看图预览页各有一个「原图」容器，id 不同 —— album_v6_toolbar_origin（选图页）/ album_v6_preview_origin（预览页），两个页面互斥出现，只匹配其中一个必然在另一个页面完全命中不了（引擎日志：FQ 锚点=VID:album_v6_preview_origin 命中=0）。改用 || 同时匹配两个 id（GKD 语法合法，订阅库里 601 处同样写法），并要求 clickable=true（两个容器都满足，内部图标/文字不可点）。 2026-11-23 五次修正：activityIds 补上 AlbumPreviewActivity —— 选中图片后页面切到这个 Activity，原规则只写 AlbumActivity，引擎在候选筛选阶段就把整条规则排除了（日志 CAND 里看不到它）。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.CDAStudio.ReinforcingBarAndroid.aqyc",
+      "groups": [
+        {
+          "key": 328427436,
+          "name": "开屏广告-首页插屏(返回关闭)",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -1061928381,
+              "name": "brand_aqyc_beizi_interstitial_back",
+              "matches": [
+                "*"
+              ],
+              "activityIds": [
+                "com.beizi.ad.v2.activity.BeiZiNewInterstitialActivity"
+              ],
+              "actionMaximum": 2,
+              "actionCd": 1000,
+              "action": "back",
+              "_sheepskip": {
+                "id": "brand_aqyc_beizi_interstitial_back",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-23 抓树实测：这个包名（伪装成钢筋计算器）实际是一个影视 App，首页弹出的「公告/NOTICE」弹窗并不是页面内 Dialog，而是**倍孜广告 SDK 的独立插屏 Activity**：`com.beizi.ad.v2.activity.BeiZiNewInterstitialActivity`（dumpsys mCurrentFocus 实测）。因此「返回」只会 finish 这个广告页、不会退出主应用，零误退出风险。选择器用 * 是因为该插屏整页由 SDK 自绘（无障碍树只有 content 一个节点，读不到文字/ID），靠 activityIds 定位就已足够精确。类别记为开屏仅为默认生效（唯一默认开启的类型）。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "yangjibao.app",
+      "groups": [
+        {
+          "key": 1112252588,
+          "name": "开屏广告-跳过按钮",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -390450212,
+              "name": "brand_yangjibao_splash_skip_text",
+              "matches": [
+                "[text*=\"跳过\"][visibleToUser=true]"
+              ],
+              "actionMaximum": 2,
+              "actionCd": 1000,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_yangjibao_splash_skip_text",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-23 新增（用户反馈：养基宝有开屏广告但规则库没有对应规则）。订阅与内置库都没有这个包，属于完全未覆盖的应用；按其启动行为补一条文字跳过规则。若实测跳不掉，多半是自绘按钮，再抓树换 ID/坐标。",
+                "appName": ""
+              }
+            },
+            {
+              "key": -380163048,
+              "name": "brand_yangjibao_splash_skip_traditional",
+              "matches": [
+                "[text*=\"跳過\"][visibleToUser=true]"
+              ],
+              "actionMaximum": 2,
+              "actionCd": 1000,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_yangjibao_splash_skip_traditional",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "繁体「跳過」独立成条：品牌层解析器只接受单选择器字符串，不能在方括号外写 ||。",
+                "appName": ""
+              }
+            },
+            {
+              "key": -151140478,
+              "name": "brand_yangjibao_splash_skip_vid",
+              "matches": [
+                "[vid*=\"skip\"][clickable=true][visibleToUser=true]"
+              ],
+              "actionMaximum": 2,
+              "actionCd": 1000,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_yangjibao_splash_skip_vid",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "自绘/SDK 开屏常见的 id 含 skip 的形态（如 xxx_skip_btn），与文字规则互为补充。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cn.dxy.idxyer",
+      "groups": [
+        {
+          "key": 1112252588,
+          "name": "开屏广告-跳过按钮",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 1211772007,
+              "name": "brand_dxy_splash_skip_text",
+              "matches": [
+                "[text=\"跳过\"][visibleToUser=true]"
+              ],
+              "actionMaximum": 2,
+              "actionCd": 1000,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_dxy_splash_skip_text",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-23 新增（用户确认：丁香园可直接识别文本「跳过」）。订阅里 cn.dxy.idxyer 有 16 个分组，但**没有开屏广告组**，所以开屏一直是靠全局规则兜。注意：本机 disabled_types 里曾存在 `cn.dxy.idxyer|splash`，类型关着时此规则不会执行。",
+                "appName": ""
+              }
+            },
+            {
+              "key": 473674572,
+              "name": "brand_dxy_splash_skip_prefix",
+              "matches": [
+                "[text^=\"跳过\"][text.length<8][visibleToUser=true]"
+              ],
+              "actionMaximum": 2,
+              "actionCd": 1000,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_dxy_splash_skip_prefix",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "兼容「跳过广告」这类带后缀的写法，长度限制避免命中正文。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.chinatelecom.bestpayclient",
+      "groups": [
+        {
+          "key": -2046110862,
+          "name": "开屏广告-翼支付",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": -1819108595,
+              "name": "brand_bestpay_splash_skip_prefix",
+              "matches": [
+                "[text^=\"跳过\"][text.length<8][visibleToUser=true]"
+              ],
+              "actionMaximum": 2,
+              "actionCd": 1000,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_bestpay_splash_skip_prefix",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-24 新增（用户提供开屏截图：右上角胶囊按钮文案「跳过 3」）。订阅里 com.chinatelecom.bestpayclient 有五组规则但**没有开屏广告组**，开屏一直没覆盖。前缀匹配兼容「跳过 3」「跳过3」「跳过广告」；text.length<8 防止命中正文里的长句。广告一天只出两次左右，需实测确认点击是否生效。",
+                "appName": ""
+              }
+            },
+            {
+              "key": 1329410348,
+              "name": "brand_bestpay_splash_skip_small",
+              "matches": [
+                "[text*=\"跳过\"][text.length<8][width<400 && height<200][visibleToUser=true]"
+              ],
+              "actionMaximum": 2,
+              "actionCd": 1000,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_bestpay_splash_skip_small",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "兜底条：胶囊按钮实测约 200×88px，用尺寸闸再收一道，避免命中信息流/弹窗里的「跳过」字样。与 prefix 条同组，命中任一即动作。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "com.wish.ycj",
+      "groups": [
+        {
+          "key": -2058280937,
+          "name": "开屏广告-云成绩",
+          "ignoreGlobalGroupMatch": true,
+          "rules": [
+            {
+              "key": 1943604980,
+              "name": "brand_ycj_splash_skip_corner",
+              "matches": [
+                "[text*=\"跳过\"][text.length<10][width<400 && height<160][visibleToUser=true]"
+              ],
+              "actionMaximum": 4,
+              "actionCd": 1000,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_ycj_splash_skip_corner",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "2026-11-24 二次修正。① 去掉 [vid=\"wm_splash_jump_tv\"]：用户截图证实那是顶部「来【抖音】看更多视频」的**跳转横幅**，点它会打开抖音，不是跳过按钮（jump=跳转位）。② 尺寸闸收紧到 400×160，只留右上角那个「5 | 跳过」胶囊；实测胶囊约 200×75，横幅约 1160×270，能区分开。",
+                "appName": ""
+              }
+            },
+            {
+              "key": -14426387,
+              "name": "brand_ycj_splash_sdm_vid",
+              "matches": [
+                "[vid=\"sdm_myoffer_splash_skip\"][visibleToUser=true]"
+              ],
+              "actionMaximum": 4,
+              "actionCd": 1000,
+              "action": "click",
+              "_sheepskip": {
+                "id": "brand_ycj_splash_sdm_vid",
+                "source": "GKD",
+                "category": "SPLASH",
+                "type": "splash",
+                "note": "数盟 SDK 的跳过控件 id 直取。这条在日志里出现过（user 学习规则命中过同名 id），可信。",
+                "appName": ""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

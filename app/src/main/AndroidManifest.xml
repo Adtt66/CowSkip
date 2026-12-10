@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Privileged mode is guarded at API 26; Android 7 keeps the existing accessibility mode. -->
+    <uses-sdk tools:overrideLibrary="priv.kit.core,priv.kit.shared,priv.kit.input,priv.kit.adb.crypto" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- 部分 ROM 将读取应用列表实现为独立授权，按设备能力申请。 -->
+    <uses-permission android:name="com.android.permission.GET_INSTALLED_APPS" />
+    <uses-permission android:name="com.samsung.android.permission.GET_APP_LIST" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 检查更新后调起系统安装器安装新 APK（Android 8+ 需要这个声明） -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- 重启后把无障碍服务装回去（ColorOS 开机会清掉无障碍状态） -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 前台服务（常驻通知栏保活） -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <!--
+        写系统设置的能力，用于两件事（都需要用户在电脑上执行一次 adb grant）：
+          1. 把自己加进 ColorOS 的「无障碍自动关闭豁免名单」，重装 / OTA 后不再被系统关掉；
+          2. 服务被系统关掉时，自己把它开回来。
+
+        这是 development 级权限，普通安装拿不到，必须在 ColorOS 开发者选项里
+        关掉「权限监控」之后 `adb shell pm grant` 才能授予。
+        没授权时所有相关逻辑静默跳过，不影响正常跳过广告。
+    -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!--
+        INTERNET 权限：只给「特权服务 → ADB 通道」用。
+
+        那一路要让应用自己当 adb 客户端，通过**无线调试**连到局域网里的这台设备：
+        mDNS 发现服务要它，连配对端口也要它（Android 的硬性要求）。
+
+        连的是局域网里的本机，不连互联网，也不上传任何东西；
+        而且只有用户自己在页面上打开那个开关才会用，平时一条网络请求都不发。
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!--
+        Android 16 起，访问局域网里的其它设备要单独申请本地网络权限。
+        只给 ADB 通道用：连的是自己这台设备的无线调试端口。
+    -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+    <application
+        android:name=".SkipApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.SheepSkip">
+
+        <!--
+            入口拆成两个 alias，而不是给 Activity 写死 excludeFromRecents。
+
+            原因：Android **没有**运行时修改 excludeFromRecents 的 API
+            （Activity.setExcludeFromRecents 并不存在，那是我想当然了）。
+            能变的只有「桌面启动的是哪个组件」，所以做成两个 alias：
+            MainNormal 正常进最近任务，MainHidden 带 excludeFromRecents。
+            切换靠 PackageManager.setComponentEnabledSetting（见 RecentsVisibility.kt）。
+
+            intent-filter 从 Activity 挪到 alias：否则桌面上会出现两个图标。
+            Activity 本身保留 exported，方便 adb / 其他应用直接拉起。
+        -->
+        <!--
+            只留一个入口。后台隐藏不走清单属性，改为运行时对任务调用
+            ActivityManager.AppTask.setExcludeFromRecents（见 RecentsVisibility.kt）——
+            这是 API 21+ 的标准做法，李跳跳系应用都是这么实现的，
+            而且对**已经存在的任务**立即生效，不需要重开应用。
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="uiMode|orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation|fontScale|density|locale|layoutDirection"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 无界面应急入口：把被禁用的 MainActivity 重新启用（见 RecoverActivity） -->
+        <activity
+            android:name=".RecoverActivity"
+            android:exported="true" />
+
+        <!--
+            前台服务：常驻通知，把进程钉在最高一档优先级。
+            Android 14+ 必须声明 foregroundServiceType，这里用 specialUse
+            （官方给「无法归入标准类别」的合法用途留的口子），
+            并附上用途说明供系统审阅。
+        -->
+        <service android:name=".ProcessGuardService" android:exported="false" android:process=":guard" />
+        <service android:name=".RecoveryEntryService" android:exported="false" />
+
+        <service
+            android:name=".KeepAliveService"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="保持无障碍服务在后台存活以实现自动跳过开屏广告" />
+        </service>
+
+        <service
+            android:name="com.google.android.accessibility.selecttospeak.SelectToSpeakService"
+            android:exported="true"
+            android:label="@string/accessibility_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <service
+            android:name=".PureCompanionService"
+            android:exported="false"
+            android:label="@string/pure_companion_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice"
+                android:resource="@xml/pure_companion_config" />
+        </service>
+
+        <!-- 特权服务页：独立 Activity，不带底部导航栏（排版参照 GKD priv 模块的「特权服务」页） -->
+        <activity
+            android:name=".PrivilegeActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.SheepSkip"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!--
+            无线调试配对的前台服务。
+
+            配对端口只在系统的「使用配对码配对设备」页面打开时广播（一次性、动态端口），
+            所以搜索必须持续跑 —— 后台应用做 mDNS 发现会被系统限制，只能挂前台服务。
+            通知里直接带配对码输入框，用户不用来回切应用（做法照 GKD / priv-kit）。
+        -->
+        <service
+            android:name=".priv.AdbPairService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="wireless_debugging_pairing" />
+        </service>
+
+        <!--
+            Shizuku 通道的桥（设计文档 6 章「特权模块」）。
+
+            由 dev.rikka.shizuku:provider 提供实现；声明在这里才能让 Shizuku
+            进程找到我们，进而用 shell（adb）身份执行白名单里的命令。
+        -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <!-- 仅注册新的主无障碍组件；旧组件只在用户主动开关时清理。 -->
+
+        <!--
+            调试总闸的命令行入口（2026-11-17）。
+
+            打开：adb shell am broadcast -a com.sheepskip.app.SET_DEBUG （ez 参数 on=true） -p com.sheepskip.app
+            关闭：adb shell am broadcast -a com.sheepskip.app.SET_DEBUG （ez 参数 on=false） -p com.sheepskip.app
+
+            带 -p 定向到本应用，Android 8 以后隐式广播的限制不适用于它。
+        -->
+        <receiver
+            android:name="com.sheepskip.app.data.DebugReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.sheepskip.app.SET_DEBUG" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 通知栏快捷磁贴：无障碍被系统关掉后，拉下通知栏点一下就能恢复 -->
+        <service
+            android:name=".SkipTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_sheep"
+            android:label="牛跳跳"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- 持久一次性兜底：开机/框架重启后由系统调度，不做周期轮询。 -->
+        <service
+            android:name=".BootJobService"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- 开机、解锁和覆盖安装后恢复已启用过的无障碍服务。 -->
+        <receiver
+            android:name=".BootReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.USER_UNLOCKED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 运行日志导出：只把 cache/logs 下的临时 zip 授权给系统分享控件 -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+    </application>
+</manifest>

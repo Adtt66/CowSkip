@@ -1,0 +1,26 @@
+牛跳跳 CowSkip
+Copyright (C) 2026 牛跳跳维护者
+
+本作品是自由软件，按 GNU General Public License v3.0 发布，全文见 LICENSE。
+
+上游归属
+--------
+1. 本项目基于 Daoqingjun/SheepSkip（羊跳跳）2.3.261210.98 修改，
+   原项目版权归其作者所有。
+   https://github.com/Daoqingjun/SheepSkip
+
+2. 规则执行层内联了 GKD v1.13.2（提交 301e7e0）源码，
+   版权归 GKD 作者及贡献者所有，按 GPL-3.0 使用。
+   https://github.com/gkd-kit/gkd
+
+3. 内置规则库来自 Lin-arm/GKD_subscription，产权归各规则原作者所有。
+   https://github.com/Lin-arm/GKD_subscription
+
+4. 第三方组件：Shizuku API（MIT）、kotlin-json5（Apache-2.0）、
+   kotlinx.serialization（Apache-2.0）、BouncyCastle、LibADB、SPAKE2。
+   许可证全文见 app/src/main/assets/open_source/。
+
+修改声明
+--------
+按 GPL-3.0 第 5(a) 条，此分支相对上游有修改，修改内容与日期见 CHANGES.md。
+本分支与上游作者无隶属关系，不代表上游立场。

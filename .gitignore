@@ -1,0 +1,61 @@
+# ── 构建产物 ────────────────────────────────────────────────
+build/
+.gradle/
+.kotlin/
+local.properties
+captures/
+*.iml
+.idea/
+
+# ── 签名材料：绝不进仓库 ────────────────────────────────────
+# 发布密钥只保存在本地，密码写在 ~/.gradle/gradle.properties。
+# 公开仓库里出现 jks 等于公开密钥，任何人都能签出同签名安装包。
+*.jks
+*.keystore
+# v3.1 签名轮换链，仅本地保存
+keystore/lineage.bin
+
+# ── 二进制安装包 ────────────────────────────────────────────
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# ── 源码备份与调试残留 ──────────────────────────────────────
+# 开发期的逐版备份：RuleEngine.kt.bak10 / *.bak-1130-caiyun / *.broken-* / *.attempt-*
+*.bak*
+*.broken*
+*.attempt*
+*.orig
+*.rej
+
+# ── 本地调试与验证产物 ──────────────────────────────────────
+# 根目录下的快照 dump、截图、临时导出（只在根目录，不影响 app/src 下的资源）
+/*.xml
+/*.png
+/*.jpg
+/*.jpeg
+/*.json
+/*.json5
+.tmp_*
+logz*/
+perf/
+platformProbe/
+backup/
+rollback/
+_bak/
+dist/
+
+# ── 规则数据的本地备份 ──────────────────────────────────────
+app/src/main/assets/gkd_v*_backup.json5
+
+# ── 自有更新通道的本地工作目录 ──────────────────────────────
+# 内含 NAS 地址、内网 IP 与发布产物，属个人部署细节，不随开源仓库分发。
+# 签名轮换脚本是发布必需工具，单独放行。
+update/*
+!update/sign-lineage.sh
+
+# ── 工具与编辑器 ────────────────────────────────────────────
+.workbuddy/
+.DS_Store
+Thumbs.db
